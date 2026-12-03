@@ -1,0 +1,51 @@
+# Outil enseignant : joue un petit scénario dans un écran virtuel et enregistre des captures d'écran
+# (onglet Actions -> « Captures d'écran » -> Run workflow ; les images sont dans les « artifacts »).
+
+name: Captures d'écran
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v5
+
+      - name: Installer Allegro et un écran virtuel
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends pkg-config liballegro5-dev liballegro-image5-dev \
+            xvfb libgl1-mesa-dri
+
+      - name: Compiler l'outil de capture
+        run: |
+          test -f .github/capture/capture.c || { echo "Pas d'outil de capture dans cette branche."; exit 1; }
+          gcc -std=c99 -O2 -I logique -I moteur -DDOSSIER_ASSETS="\"$PWD/assets/\"" .github/capture/capture.c \
+            moteur/*.c logique/*.c \
+            -o capture $(pkg-config --cflags --libs allegro-5 allegro_main-5 allegro_primitives-5 allegro_image-5 allegro_font-5) -lm
+
+      - name: Jouer le scénario et capturer l'écran
+        run: |
+          mkdir -p captures
+          xvfb-run -s "-screen 0 1280x720x24" ./capture
+
+      - name: Pousser les captures sur la branche « captures »
+        run: |
+          cd captures
+          git init -q -b captures
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Captures de ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" captures
+
+      - name: Publier les captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: captures/
