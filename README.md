@@ -12,6 +12,7 @@
 | 📘 [Guide Git](docs/guide-git.md) | travailler à plusieurs sur le même code |
 | ✍️ [Guide du bon prompt](docs/guide-prompt.md) | rédiger une demande claire pour Claude |
 | 📝 [Guide Markdown](docs/guide-markdown.md) | mettre en forme un fichier `.md`, une issue, un commentaire |
+| 🔄 [Mettre à jour votre dépôt](docs/guide-mise-a-jour.md) | récupérer une correction du sujet, quand votre dépôt est déjà créé |
 | 🏃 [SCRUM.md](SCRUM.md) | le suivi de l'équipe : rôles, réunions |
 | 🔤 [NOTIONS.md](NOTIONS.md) | les notions de C utilisées dans le projet |
 | ⚙️ [moteur/README.md](moteur/README.md) | la partie graphique, écrite par Claude |
@@ -520,6 +521,12 @@ Rechargez CMake (*File → Reload CMake Project*) : CLion doit voir les nouveaux
 
 - **Sous Windows, avec « Windows port requires DirectInput » ou « Compilateur trop ancien »** : CLion utilise un vieux MinGW (souvent `C:\MinGW`). Dans CLion : *File → Settings → Build, Execution, Deployment → Toolchains*, choisissez le MinGW fourni avec CLion (*Toolset* : **Bundled MinGW**) et remontez-le en premier avec la flèche vers le haut. Puis supprimez `cmake-build-debug` et rechargez CMake (*File → Reload CMake Project*).
 - **Sinon** : vérifiez la connexion Internet, supprimez `cmake-build-debug`, rechargez CMake. Si l'erreur revient, envoyez le message complet à votre enseignant.
+
+</details>
+<details>
+<summary><b>Le sujet a été corrigé : comment récupérer la correction dans notre dépôt ?</b></summary>
+
+Votre dépôt ne reçoit pas les corrections du sujet tout seul. Suivez le [guide de mise à jour](docs/guide-mise-a-jour.md) : il explique comment récupérer les fichiers corrigés et liste toutes les mises à jour du sujet.
 
 </details>
 <details>

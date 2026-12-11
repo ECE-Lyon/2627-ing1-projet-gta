@@ -31,6 +31,7 @@ DOCUMENTS = [
     ("docs/guide-git.md", "Guide Git et GitHub"),
     ("docs/guide-prompt.md", "Guide du bon prompt"),
     ("docs/guide-markdown.md", "Guide Markdown"),
+    ("docs/guide-mise-a-jour.md", "Mettre à jour votre dépôt"),
     ("SCRUM.md", "Journal de l'équipe (SCRUM.md)"),
     ("EQUIPE.md", "L'équipe (EQUIPE.md)"),
     ("UNIVERS.md", "L'univers (UNIVERS.md)"),
