@@ -42,4 +42,4 @@ La caméra regarde le point `(cameraX, cameraY)` de la ville, et la direction `c
 
 ## Compatibilité
 
-Allegro 5.2.11.3 est téléchargé et compilé par `CMakeLists.txt`, avec seulement les modules `allegro`, `allegro_font`, `allegro_primitives` et `allegro_image` : ils n'ont besoin d'aucune autre bibliothèque. Les polices sont donc des **images** (`assets/polices/bangers-*.png`), chargées par `chargerPolice` (`jeu.c`), et non des fichiers TTF.
+Allegro 5.2.11.3 est téléchargé et compilé par `CMakeLists.txt`, avec seulement les modules `allegro`, `allegro_font`, `allegro_ttf`, `allegro_primitives` et `allegro_image`. Les bibliothèques dont ils ont besoin (FreeType pour les polices, et libpng sur Mac pour les images) sont compilées par `CMakeLists.txt`. La police du jeu est `assets/polices/Bangers-Regular.ttf`, chargée en 4 tailles par `chargerPolice` (`jeu.c`).
