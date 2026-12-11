@@ -4,6 +4,21 @@ project(viceCircuit C CXX)   # CXX : une partie d'Allegro est en C++
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+# Sous Windows, Allegro demande un MinGW récent (MinGW-w64, celui fourni avec CLion).
+# L'ancien « MinGW » (souvent installé dans C:\MinGW, avec GCC 6) n'a pas DirectInput :
+# Allegro ne peut pas s'y compiler. On le détecte tout de suite, avec un message clair.
+if (WIN32 AND MINGW)
+    include(CheckIncludeFiles)
+    check_include_files("windows.h;dinput.h" COMPILATEUR_A_DIRECTINPUT)
+    if (NOT COMPILATEUR_A_DIRECTINPUT)
+        message(FATAL_ERROR "Compilateur trop ancien pour Allegro : ${CMAKE_C_COMPILER}\n"
+                "Dans CLion : File > Settings > Build, Execution, Deployment > Toolchains, "
+                "choisissez le MinGW fourni avec CLion (Toolset : Bundled MinGW) et remontez-le en premier "
+                "(fleche vers le haut). Puis supprimez le dossier cmake-build-debug et rechargez CMake "
+                "(File > Reload CMake Project).")
+    endif ()
+endif ()
+
 # ---------------------------------------------------------------------------
 # Allegro 5 : téléchargé et compilé automatiquement, sur tous les ordinateurs.
 # Pas besoin de l'installer : il faut seulement Internet au PREMIER chargement du projet.
@@ -11,8 +26,8 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(ALLEGRO_TAG "5.2.11.3")
 set(ALLEGRO_PREFIX "${CMAKE_BINARY_DIR}/allegro-${ALLEGRO_TAG}")
 
-# Modules utilisés. Ils n'ont besoin d'aucune autre bibliothèque (pas de TTF, qui demanderait FreeType :
-# les polices du jeu sont donc des images, voir assets/polices/).
+# Modules utilisés. Ils n'ont besoin d'aucune autre bibliothèque, sauf libpng sur Mac, compilée ci-dessous
+# (pas de TTF, qui demanderait FreeType : les polices du jeu sont donc des images, voir assets/polices/).
 set(ALLEGRO_MODULES allegro allegro_font allegro_primitives allegro_image)
 if (APPLE)
     list(APPEND ALLEGRO_MODULES allegro_main)   # obligatoire sur macOS
@@ -22,6 +37,41 @@ endif ()
 # pour que CLion trouve les en-têtes immédiatement.
 if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro.h")
     include(FetchContent)
+
+    # Sur Mac, Allegro lit les images PNG avec la bibliothèque libpng, absente de beaucoup de Mac
+    # (sans elle, aucune image ni police ne se charge). On la télécharge et on la compile ici,
+    # avant Allegro. Windows a son propre lecteur d'images : rien à faire.
+    set(_options_png "")
+    if (APPLE)
+        set(PNG_TAG "1.6.59")
+        set(PNG_PREFIX "${CMAKE_BINARY_DIR}/libpng-${PNG_TAG}")
+        FetchContent_Declare(libpng_src
+                URL https://github.com/pnggroup/libpng/archive/refs/tags/v${PNG_TAG}.tar.gz
+                DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+                SOURCE_SUBDIR pas_de_sous_projet)   # télécharge seulement
+        FetchContent_MakeAvailable(libpng_src)
+        set(_build_png "${CMAKE_BINARY_DIR}/libpng-build-${PNG_TAG}")
+        execute_process(
+                COMMAND ${CMAKE_COMMAND} -S ${libpng_src_SOURCE_DIR} -B ${_build_png}
+                -G ${CMAKE_GENERATOR}
+                -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+                -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+                -DCMAKE_BUILD_TYPE=Release
+                -DCMAKE_INSTALL_PREFIX=${PNG_PREFIX}
+                -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+                -DPNG_SHARED=OFF -DPNG_STATIC=ON -DPNG_FRAMEWORK=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF
+                RESULT_VARIABLE _res)
+        if (_res EQUAL 0)
+            execute_process(COMMAND ${CMAKE_COMMAND} --build ${_build_png} --target install --parallel
+                    RESULT_VARIABLE _res)
+        endif ()
+        if (NOT _res EQUAL 0)
+            message(FATAL_ERROR "La compilation de libpng a échoué : voir les messages ci-dessus.")
+        endif ()
+        # Pour qu'Allegro utilise CETTE libpng (et pas une autre, ou aucune)
+        set(_options_png -DPNG_PNG_INCLUDE_DIR=${PNG_PREFIX}/include
+                         -DPNG_LIBRARY_RELEASE=${PNG_PREFIX}/lib/libpng16.a)
+    endif ()
     FetchContent_Declare(allegro_src
             URL https://github.com/liballeg/allegro5/archive/refs/tags/${ALLEGRO_TAG}.tar.gz
             DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -39,6 +89,7 @@ if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro.h")
             -DCMAKE_BUILD_TYPE=Release
             -DCMAKE_INSTALL_PREFIX=${ALLEGRO_PREFIX}
             -DWANT_EXAMPLES=OFF -DWANT_DEMO=OFF -DWANT_TESTS=OFF -DWANT_DOCS=OFF
+            ${_options_png}
             RESULT_VARIABLE _res)
     if (_res EQUAL 0)
         execute_process(
