@@ -17,6 +17,9 @@
 | 🔤 [NOTIONS.md](NOTIONS.md) | les notions de C utilisées dans le projet |
 | ⚙️ [moteur/README.md](moteur/README.md) | la partie graphique, écrite par Claude |
 
+> [!IMPORTANT]
+> **Avant de commencer, lisez tous les fichiers `.md` du dépôt**, c'est fortement recommandé : ce README, les guides du dossier `docs/`, `EQUIPE.md`, `SCRUM.md`, `UNIVERS.md`, `NOTIONS.md`, `CLAUDE.md` (les règles que suit Claude) et `moteur/README.md`. Ils répondent à la plupart de vos questions. Ils sont tous réunis dans [le PDF du sujet](docs/sujet.pdf).
+
 > [!TIP]
 > **Les petits triangles ▸ cachent de l'aide.** Sur GitHub, cliquez sur une ligne précédée d'un triangle ▸ pour la déplier : exemples, explications pas à pas, réponses de la FAQ… Le triangle devient ▾ ; cliquez à nouveau pour replier.
 
