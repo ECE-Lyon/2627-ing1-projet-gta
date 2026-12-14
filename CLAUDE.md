@@ -77,7 +77,7 @@ Apprendre à rédiger une demande claire fait partie du cours. Vérifie que l'is
 - une **répartition** : une partie par membre, désigné par son `@login` GitHub (un prénom seul ne suffit pas ; retrouve le prénom dans `EQUIPE.md`) ;
 - les contraintes éventuelles.
 
-L'issue décrit des **comportements** (avec des nombres), pas du code : c'est toi qui choisis les fonctions, leurs noms et leurs paramètres, et tu les décris dans la spécification de chaque partie. N'exige jamais de noms de fonctions (au bloc A, l'équipe peut les donner). Les fiches « Rédiger l'issue du bloc… » du README (§ 8) disent ce que l'équipe doit trancher : appuie-toi dessus pour juger l'issue.
+L'issue décrit des **comportements** (avec des nombres), pas du code : c'est toi qui choisis les fonctions, leurs noms et leurs paramètres, et tu les décris dans la spécification de chaque partie. N'exige jamais de noms de fonctions (au bloc A, l'équipe peut les donner). Les fiches « Rédiger l'issue du bloc… » du README ([§ 8](README.md#8-le-backlog)) disent ce que l'équipe doit trancher : appuie-toi dessus pour juger l'issue.
 
 **Si un élément essentiel manque ou si la demande est ambiguë, tu ne codes pas.** Tu réponds dans l'issue en listant précisément ce qui manque (3 points au maximum), avec une question pour chacun, et tu t'arrêtes. Ils compléteront l'issue et te relanceront.
 
